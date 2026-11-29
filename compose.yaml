@@ -1,0 +1,121 @@
+# Ambiente local de desenvolvimento. NÃO usar em produção (Keycloak em start-dev, senhas de dev).
+#
+#   cp .env.example .env
+#   docker compose up -d                 # infraestrutura: Postgres, Keycloak, Redis, Mailpit
+#   docker compose --profile app up -d   # infraestrutura + backend em contêiner
+#
+# Uma instância PostgreSQL com dois bancos lógicos e usuários separados (nepher e keycloak),
+# como permitido para dev (PM §44). Em staging/produção, o Keycloak tem banco próprio.
+name: nepher
+
+services:
+  nepher-postgres:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?defina no .env}
+      NEPHER_DB_USER: ${DATABASE_USERNAME:-nepher}
+      NEPHER_DB_PASSWORD: ${DATABASE_PASSWORD:?defina no .env}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USERNAME:-keycloak}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?defina no .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - nepher-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  nepher-keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://nepher-postgres:5432/keycloak
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USERNAME:-keycloak}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD:?defina no .env}
+      # Issuer fixo para navegador, apps e backend (docs/security/keycloak.md).
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      # Placeholders usados em docker/keycloak/realm-nepher.json
+      NEPHER_PROVIDER_WEB_SECRET: ${NEPHER_PROVIDER_WEB_SECRET:?defina no .env}
+      NEPHER_ADMIN_WEB_SECRET: ${NEPHER_ADMIN_WEB_SECRET:?defina no .env}
+      NEPHER_PROVISIONING_SECRET: ${NEPHER_PROVISIONING_SECRET:?defina no .env}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      nepher-postgres:
+        condition: service_healthy
+    healthcheck:
+      # A imagem não tem curl; usa o /dev/tcp do bash na porta de gerenciamento (9000).
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  nepher-redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?defina no .env}", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  # Caixa de e-mail local para verificação de e-mail e recuperação de senha do Keycloak.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  nepher-backend:
+    profiles: ["app"]
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DATABASE_URL: jdbc:postgresql://nepher-postgres:5432/nepher
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-nepher}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/nepher
+      KEYCLOAK_JWKS_URI: http://nepher-keycloak:8080/realms/nepher/protocol/openid-connect/certs
+      KEYCLOAK_API_AUDIENCE: nepher-api
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      nepher-postgres:
+        condition: service_healthy
+      nepher-keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status":"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+volumes:
+  nepher-postgres-data:

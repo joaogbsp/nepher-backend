@@ -1,0 +1,27 @@
+# Produção: sem defaults para segredos ou endereços. Variáveis ausentes impedem a inicialização.
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:20}
+
+server:
+  tomcat:
+    max-http-form-post-size: 1MB
+
+management:
+  # Métricas e probes numa porta separada, não exposta pelo balanceador público.
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO

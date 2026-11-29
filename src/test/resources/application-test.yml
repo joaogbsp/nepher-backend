@@ -1,0 +1,17 @@
+# Testes de integração. O datasource vem do Testcontainers (@ServiceConnection).
+# Os endereços do Keycloak são fictícios: os testes autenticam com o post-processor jwt() do
+# Spring Security, e o decoder real (que buscaria o JWKS) não é chamado. A validação do token
+# é coberta separadamente em JwtValidationTest.
+nepher:
+  security:
+    issuer-uri: https://issuer.test/realms/nepher
+    jwk-set-uri: https://issuer.test/realms/nepher/protocol/openid-connect/certs
+    audience: nepher-api
+    cors:
+      allowed-origins: http://localhost:3000
+
+spring:
+  datasource:
+    url: jdbc:postgresql://placeholder-replaced-by-testcontainers/nepher
+    username: test
+    password: test
