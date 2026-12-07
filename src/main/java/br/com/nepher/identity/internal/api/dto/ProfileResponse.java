@@ -1,4 +1,4 @@
-package br.com.nepher.identity.internal.api;
+package br.com.nepher.identity.internal.api.dto;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,7 +16,7 @@ public record ProfileResponse(
         String photoUrl,
         Instant createdAt) {
 
-    static ProfileResponse from(User user) {
+    public static ProfileResponse from(User user) {
         return new ProfileResponse(
                 user.getId(),
                 user.getName(),

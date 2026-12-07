@@ -43,3 +43,6 @@ build/
 ### SO ###
 .DS_Store
 Thumbs.db
+
+### Saída local do build ###
+build.log

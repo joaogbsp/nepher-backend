@@ -12,6 +12,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import br.com.nepher.identity.CurrentUserProvider;
+import br.com.nepher.identity.internal.api.dto.ProfileResponse;
+import br.com.nepher.identity.internal.api.dto.UpdateProfileRequest;
 import br.com.nepher.identity.internal.application.ProfileService;
 
 /** Perfil do usuário autenticado. Login, senha e tokens são do Keycloak, não desta API. */
