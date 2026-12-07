@@ -51,6 +51,10 @@ management:
       application: ${spring.application.name}
 
 nepher:
+  tenant:
+    # São Luís–MA usa o fuso America/Fortaleza (UTC−3, sem horário de verão).
+    default-time-zone: America/Fortaleza
+    invitation-ttl: P7D
   security:
     issuer-uri: ${KEYCLOAK_ISSUER_URI}
     jwk-set-uri: ${KEYCLOAK_JWKS_URI}

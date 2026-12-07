@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -44,6 +45,19 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "O recurso foi alterado por outra operação. Recarregue e tente novamente.");
         problem.setTitle("Concurrent modification");
         return respond(problem, "CONCURRENT_MODIFICATION");
+    }
+
+    /**
+     * Violação de constraint que escapou da validação prévia (ex.: dois cadastros simultâneos com a mesma
+     * chave única). O banco é a última barreira; a resposta não expõe o nome da constraint nem o SQL.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ProblemDetail> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Violação de integridade: {}", ex.getMostSpecificCause().getClass().getSimpleName());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "A operação conflita com dados existentes.");
+        problem.setTitle("Conflict");
+        return respond(problem, "DATA_CONFLICT");
     }
 
     /**
