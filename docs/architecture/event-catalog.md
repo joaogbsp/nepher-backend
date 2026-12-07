@@ -17,10 +17,10 @@ Campos comuns: identificador do agregado, `tenantId` quando aplicável, `occurre
 | `AppointmentStarted` / `AppointmentCompleted` | scheduling | finance, reviews | 5 | Planejado |
 | `AppointmentNoShow` | scheduling | customer (política RN06), audit | 5 | Planejado |
 | `AppointmentHoldExpired` | scheduling | orders, payments | 5 | Planejado |
-| `OrderCompleted` | orders | finance | 6 | Planejado |
+| `OrderCompleted` (adiado) | orders | finance | 6 | Planejado |
 | `InventoryBelowMinimum` | inventory | notifications (RF36, F2) | F2 | Planejado |
-| `PaymentConfirmed` | payments | orders, scheduling, finance | 7 | Planejado |
-| `PaymentRefunded` | payments | finance, notifications | 7 | Planejado |
-| `PayoutUpdated` | payments | finance, notifications | 7 | Planejado |
+| `PaymentConfirmed` (adiado, ADR-009) | payments | orders, scheduling, finance | 7 | Planejado |
+| `PaymentRefunded` (adiado) | payments | finance, notifications | 7 | Planejado |
+| `PayoutUpdated` (adiado) | payments | finance, notifications | 7 | Planejado |
 
 Nenhum evento existe ainda no código.

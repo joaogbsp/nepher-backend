@@ -1,6 +1,6 @@
 # ADR-006 — Gateway de pagamento
 
-- **Status:** proposto; a escolha do provedor está pendente (Q-GATEWAY)
+- **Status:** **adiado** pelo ADR-009 (07/12/2026): sem gateway no MVP. O conteúdo vale como referência para quando pagamentos forem retomados
 - **Data:** 2026-11-27
 
 ## Contexto

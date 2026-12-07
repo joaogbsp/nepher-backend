@@ -27,4 +27,4 @@ Detalhes da decisão no ADR-003. Resumo operacional:
 
 ## Administrador da plataforma
 
-Acesso a dados de qualquer tenant só por rotas `/api/v1/admin/**`, sempre com registro em `registros_auditoria` (quem, o quê, por quê). O admin não ganha permissões de DONO automaticamente.
+Acesso a dados de qualquer tenant só por rotas `/api/v1/admin/**`, sempre com registro em `registros_auditoria` (quem, o quê, por quê). O admin da plataforma não ganha o papel `ADMIN` de nenhum estabelecimento automaticamente.

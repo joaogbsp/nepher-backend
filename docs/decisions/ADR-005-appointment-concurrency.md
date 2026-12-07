@@ -1,6 +1,6 @@
 # ADR-005 — Concorrência de agendamentos
 
-- **Status:** aceito (implementação na Fase 5)
+- **Status:** aceito (implementação na Fase 5). **Emendado pelo ADR-009 em 07/12/2026:** sem pagamento online, a reserva nasce `CONFIRMADO` e a trava temporária (itens 2, 3 e 7) só volta a valer quando houver gateway. A constraint de exclusão (item 1) e os testes de concorrência continuam obrigatórios
 - **Data:** 2026-11-27
 
 ## Contexto

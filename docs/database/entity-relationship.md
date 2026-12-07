@@ -51,6 +51,24 @@ erDiagram
         uuid membro_id FK
         varchar papel
     }
+    membro_permissoes {
+        uuid tenant_id FK
+        uuid membro_id FK
+        varchar permissao
+        uuid concedida_por FK
+        timestamptz concedida_em
+    }
+    lancamentos_financeiros {
+        uuid id PK
+        uuid tenant_id FK
+        uuid membro_id FK "dono do livro"
+        varchar tipo "RECEITA ou DESPESA"
+        bigint valor_centavos
+        date competencia
+        varchar categoria
+        varchar descricao
+        uuid agendamento_id FK "opcional"
+    }
     convites_equipe {
         uuid id PK
         uuid tenant_id FK
@@ -79,6 +97,9 @@ erDiagram
         uuid tenant_id FK
         uuid servico_id FK
         uuid membro_id FK
+        int duracao_min "múltiplo de 15"
+        bigint preco_centavos
+        boolean ativo
         varchar comissao_tipo
         bigint comissao_valor
         varchar comissao_base
@@ -132,6 +153,8 @@ erDiagram
     usuarios ||--o{ membros_equipe : "atua em"
     prestadores ||--o{ membros_equipe : "tem"
     membros_equipe ||--|{ membro_papeis : "possui"
+    membros_equipe ||--o{ membro_permissoes : "recebe"
+    membros_equipe ||--o{ lancamentos_financeiros : "registra"
     prestadores ||--o{ convites_equipe : "emite"
     categorias ||--o{ prestadores : "classifica"
     prestadores ||--o{ enderecos : "localiza"
