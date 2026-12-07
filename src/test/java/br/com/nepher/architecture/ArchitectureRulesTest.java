@@ -38,7 +38,8 @@ class ArchitectureRulesTest {
         noClasses().that().resideInAPackage("br.com.nepher.shared..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "br.com.nepher.identity..", "br.com.nepher.security..", "br.com.nepher.tenant..",
-                        "br.com.nepher.team..", "br.com.nepher.scheduling..", "br.com.nepher.payments..")
+                        "br.com.nepher.audit..", "br.com.nepher.scheduling..", "br.com.nepher.inventory..",
+                        "br.com.nepher.finance..")
                 .check(PRODUCTION_CLASSES);
     }
 

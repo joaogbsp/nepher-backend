@@ -17,7 +17,7 @@ Guia completo: [`docs/deployment/local-development.md`](docs/deployment/local-de
 
 ## Estado
 
-Fase 0 concluída. Fundação (Fases 1–2) com build verde: 29 testes passando, incluindo integração com PostgreSQL real. Detalhes em [`docs/implementation-log.md`](docs/implementation-log.md).
+Fases 0 a 3 concluídas (diagnóstico, fundação, identidade, prestadores, equipe, permissões e convites). Build verde com 72 testes, incluindo 23 de integração com PostgreSQL real. Detalhes em [`docs/implementation-log.md`](docs/implementation-log.md).
 
 ## Documentação
 

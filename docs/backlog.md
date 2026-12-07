@@ -10,20 +10,21 @@ Ordem de execução. Cada item referencia requisitos da matriz. Itens Média/Bai
 4. Spring Data Redis + rate limit nas rotas sensíveis; comportamento definido quando o Redis estiver fora (RNF06, API4).
 5. Integração de erros (Sentry) por configuração (RNF11).
 
-## Fase 3 — tenants e equipes (I1)
+## Fase 3 — tenants e equipes (I1) — **concluída e testada em 07/12/2026**
 
-6. V2: `categorias`, `prestadores`, `enderecos`, `membros_equipe`, `membro_papeis`, `convites_equipe`, `clientes`.
-7. `tenant`: cadastro de prestador (autônomo e estabelecimento), status de aprovação (RF03, RF08).
-8. `team`: convites com token hash, aceite, papéis, desativação com revogação imediata (RF04).
-9. `TenantAuthorizationService` + enum de permissões conforme `permissions-matrix.md`.
-10. `audit`: `registros_auditoria` append-only (RNF05).
-11. `administration`: aprovar/suspender/bloquear com justificativa (RF52, parte I1).
-12. Testes de isolamento (Fluxo 11) e de convite (expirado, reutilizado, papel adulterado).
+6. ✅ V2: `registros_auditoria`, `categorias`, `prestadores`, `membros_equipe`, `membro_papeis`, `membro_permissoes`, `convites_equipe`. `enderecos` → Fase 4; `clientes` → Fase 5.
+7. ✅ `tenant`: cadastro de prestador (autônomo e estabelecimento), status de aprovação (RF03, RF08).
+8. ✅ `team` (dentro de `tenant`): convites com token hash, aceite, papéis `ADMIN`/`PROFISSIONAL`, permissões granulares configuráveis pelo admin, desativação com revogação imediata (RF04, ADR-009).
+9. ✅ `TenantAccess` (antes chamado `TenantAuthorizationService`): papel → dono da agenda → permissão granular, conforme `permissions-matrix.md` v3; testes de profissional tentando a agenda de outro (404) e operação sem permissão (403).
+10. ✅ `audit`: `registros_auditoria` append-only (RNF05).
+11. ✅ Moderação de prestadores e categorias pelo admin da plataforma (RF52, parte I1), em `tenant`.
+12. ✅ `TenantTeamIT` (14 cenários) + testes unitários de domínio.
+12a. Pendente: e-mail do convite (depende de `notifications`), limite de cadastros de prestador por usuário (anti-abuso), MFA nas rotas `/admin`.
 
 ## Fase 4 — catálogo e marketplace (I1)
 
 13. Extensão PostGIS e geografia em `enderecos`; busca por raio (RF09).
-14. `catalog`: serviços, habilitação de profissionais, comissão configurada (RF07).
+14. `catalog`: serviços com valor padrão, habilitação de profissionais com **preço e duração próprios** (múltiplos de 15) editáveis pelo profissional (RF07, ADR-009).
 15. `storage`: abstração S3, validação de tipo real e tamanho, URLs assinadas.
 16. `marketplace`: listagem pública paginada, perfil público, serviços (RF08, RF09).
 
@@ -40,11 +41,13 @@ Ordem de execução. Cada item referencia requisitos da matriz. Itens Média/Bai
 
 ## Incremento comercial (I2) — Fases 6 a 9
 
-25. Produtos, estoque, reservas de estoque, custo médio (RF31–RF34, RN10, RN11).
-26. Pedidos e vendas de balcão com origem definida pelo servidor (RF32, RF33).
-27. Pagamentos: **bloqueado pela escolha do gateway** (RF24–RF28, RN07, RN08).
-28. Financeiro: lançamentos, despesas, comissões, indicadores (RF37–RF42, RN09, RN13).
-29. Dashboards do prestador e da plataforma (RF45, RF46, RF52).
+Redefinido pelo ADR-009 (07/12/2026): sem gateway e sem vendas.
+
+25. Produtos e estoque: entrada, ajuste, consumo interno, custo médio, estoque mínimo (RF31, RF34, RN11).
+26. Estoque exclusivo do admin (profissional sem acesso).
+27. Financeiro pessoal por profissional: lançamentos manuais de receita e despesa, categorias livres, privacidade por dono do livro (RF37, RF39, RF40, ADR-009 v3).
+28. Dashboard financeiro pessoal (RF45, RF46) e indicadores da plataforma (RF52).
+29. ~~Pedidos, vendas, pagamentos online, split, repasses~~ — adiados até nova decisão.
 
 ## Fase 10 — estabilização
 

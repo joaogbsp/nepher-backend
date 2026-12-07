@@ -24,3 +24,20 @@ Identidade de negócio global. Uma linha por identidade do Keycloak. Não guarda
 | `versao` | `bigint` | não | `0` | Lock otimista (`@Version`) |
 
 Dados pessoais: `nome`, `email`, `telefone`, `foto_url`. Base legal e retenção a validar (RNF04, Q-RETENCAO).
+
+## Tabelas da V2 (Fase 3)
+
+### `prestadores`
+Tenant. `tipo` AUTONOMO|ESTABELECIMENTO; `cpf_cnpj` normalizado sem pontuação (maiúsculas no CNPJ alfanumérico); `fuso_horario` IANA (padrão `America/Fortaleza`); `status` PENDENTE_APROVACAO → (COMPLEMENTACAO_SOLICITADA ↔) APROVADO ↔ SUSPENSO, BLOQUEADO; `status_motivo` é a última justificativa, exibida ao prestador; histórico completo na auditoria. Dados pessoais: `cpf_cnpj` (quando CPF), `telefone_contato`, `email_contato`. CPF/CNPJ só é devolvido pela API a administradores.
+
+### `categorias`
+Global. `slug` derivado do nome (sem acentos), imutável.
+
+### `membros_equipe`, `membro_papeis`, `membro_permissoes`
+Vínculo pessoa × prestador, papéis (`ADMIN`, `PROFISSIONAL`) e permissões granulares (permissions-matrix v3). Desligar = `status = DESATIVADO` + `desativado_em`; sem exclusão física. Um novo convite aceito reativa o vínculo com papéis e permissões padrão.
+
+### `convites_equipe`
+`token_hash` = SHA-256 do token (256 bits aleatórios, Base64 URL). `email` opcional restringe o aceite à conta com o mesmo e-mail verificado. Expiração derivada de `expira_em` (padrão 7 dias, `nepher.tenant.invitation-ttl`).
+
+### `registros_auditoria`
+`operacao` (ex.: `TENANT_STATUS_CHANGED`, `MEMBER_PERMISSIONS_CHANGED`, `INVITATION_ACCEPTED`, `CROSS_MEMBER_ACCESS_DENIED`), `detalhes` JSONB mínimo (estado antes/depois), `motivo`, `correlation_id`. Sem FKs, para sobreviver a anonimização.

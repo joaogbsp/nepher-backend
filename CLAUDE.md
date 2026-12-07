@@ -38,6 +38,13 @@ Windows: `.\mvnw.cmd ...`.
 
 `br.com.nepher.<modulo>`. API pública no pacote raiz do módulo; implementação em `internal/{api,application,domain,persistence}`. Nunca referencie `internal` de outro módulo. `shared` é OPEN e não contém regra de domínio. Lista e estado: `docs/architecture/modules.md`.
 
+## Autorização por tenant (Fase 3)
+
+Todo endpoint com dado de prestador começa com `TenantAccess`:
+- `requireMember(tenantId)` / `requireAdmin(tenantId)` / `requireAdminWith(tenantId, permissão)`;
+- `requireOwnerOrAdmin(tenantId, membroDono, permissãoDoProfissional)` para agenda, ajuste de serviço e livro financeiro.
+Nunca confie no `tenantId` da rota sem chamar `TenantAccess`. Operações críticas gravam `AuditRecorder.record(...)` na mesma transação.
+
 ## Regras inegociáveis
 
 **Autenticação (ADR-002)**
@@ -62,14 +69,22 @@ Windows: `.\mvnw.cmd ...`.
 - Agenda: constraint de exclusão no PostgreSQL (ADR-005). Redis nunca garante integridade.
 
 **Código**
-- Injeção por construtor; DTOs `record`; nunca exponha entidade JPA.
+- Injeção por construtor; nunca exponha entidade JPA.
+- DTOs: um `record` por arquivo em `internal/api/dto/`, sufixo `Request`/`Response`, response montado por `from(...)` (detalhes em `docs/api/conventions.md`).
 - Sem regra de negócio em controller. Sem número mágico: parâmetros em `nepher.*`.
 - Operações de domínio específicas, nunca "PATCH status".
 - Erros: lance `NepherException.{NotFound,Conflict,Forbidden,BusinessRuleViolation}` com `code` estável.
 - Código em inglês; tabelas, colunas e documentação de negócio em português.
 - Nada de segredos no repositório. Nada de senha, token, OTP ou cartão em log.
 
-**Escopo**
+**Escopo (ADR-009, 07/12/2026)**
+- Sem gateway de pagamento e sem vendas no MVP: não crie `payments`, `orders`, split, estorno ou repasse. Pagamento é só registrado como recebido no local.
+- Estoque sem venda (entrada, ajuste, consumo interno), exclusivo do admin.
+- Financeiro = controle pessoal de cada profissional (lançamentos manuais, privados). Nunca calcule comissão automaticamente.
+- Duração de serviço sempre múltipla de 15 minutos; preço e duração próprios por profissional.
+- Perfis do estabelecimento: `ADMIN` (tudo, inclusive balcão) e `PROFISSIONAL` (só a própria agenda + permissões granulares). Ver `docs/security/permissions-matrix.md` v3.
+
+**Escopo geral**
 - Valores entre colchetes no DR são sugestões: implemente como parâmetro e registre.
 - Não invente decisões listadas em `open-questions.md` (gateway, taxas, políticas, rateio...).
 - Itens Média/Baixa ficam `DEFERRED` até autorização.

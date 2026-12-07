@@ -46,12 +46,12 @@ Se algum desenvolvedor criou a tabela manualmente no próprio banco local, basta
 | Versão | Conteúdo | Fase | Estado |
 |---|---|---|---|
 | V1 | `usuarios` | 2 | **Escrita** |
-| V2 | `prestadores`, `categorias`, `enderecos`, `membros_equipe`, `membro_papeis`, `convites_equipe`, `clientes` | 3 | Planejada |
-| V3 | `registros_auditoria`, `registros_consentimento`, `verificacoes_telefone` | 3 | Planejada |
-| V4 | Extensão PostGIS, geografia em `enderecos`, `servicos`, `servico_profissional` | 4 | Planejada |
+| V2 | `registros_auditoria`, `categorias`, `prestadores`, `membros_equipe`, `membro_papeis`, `membro_permissoes`, `convites_equipe` | 3 | **Escrita** (`V2__tenants_team_and_audit.sql`) |
+| V3 | `registros_consentimento`, `verificacoes_telefone`, `clientes` (movido da V2: só é usado pela agenda e pelo balcão) | 4–5 | Planejada |
+| V4 | Extensão PostGIS, `enderecos` com geografia (movido da V2), `servicos`, `servico_profissional` | 4 | Planejada |
 | V5 | `btree_gist`, `jornadas`, `intervalos_jornada`, `bloqueios` | 5 | Planejada |
 | V6 | `agendamentos` + exclusão, `historico_agendamento`, `politicas_agendamento` | 5 | Planejada |
 | V7 | Tabelas do registro de eventos do Spring Modulith | 5 | Planejada |
-| V8+ | Estoque, pedidos, pagamentos, financeiro, notificações | 6–9 | Planejada |
+| V8+ | Estoque, pagamento no local, financeiro, notificações. **Pedidos e pagamentos online adiados** (ADR-009) | 6–9 | Planejada |
 
 A numeração definitiva segue a ordem real de criação. Migração aplicada em ambiente compartilhado **nunca** é editada.
